@@ -29,7 +29,7 @@ await runBars({
       filledTrades++;
       const s = signals.get(fill.symbol)!;
       if (fill.side === 'sell') {
-        s.cooldown = batch.seq + 3;
+        s.cooldown = batch.seq + 6;
         s.high = 0;
       } else {
         s.high = Number(fill.price);
@@ -78,7 +78,7 @@ await runBars({
     }).sort((a, b) => b[1].score - a[1].score || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
     const top = new Set(ranked.slice(0, slots).map(([symbol]) => symbol));
     const elapsed = batch.seq - state.warmupBars;
-    const rebalance = elapsed % 6 === 0;
+    const rebalance = elapsed % 12 === 0;
     // A late-window nudge, not blind trading: subsequent buys still need confirmation.
     // Count only actual fills; rejected orders never satisfy the activity guard.
     const needsRotation = elapsed >= 48 && elapsed <= 66 && elapsed % 3 === 0 && filledTrades < 8;
@@ -90,7 +90,7 @@ await runBars({
       const s = signals.get(symbol)!;
       const close = s.closes.at(-1);
       if (!current.has(symbol) || close === undefined) continue;
-      if (halted || symbol === weakestHeld || close < s.high * 0.94 || close < s.fast || (rebalance && !top.has(symbol))) {
+      if (halted || symbol === weakestHeld || close < s.high * 0.93 || close < s.slow || (rebalance && !top.has(symbol))) {
         orders.push({ side: 'sell', symbol, qty: position.qty, max_slippage_bps: 300 });
         selling.add(symbol);
       }
